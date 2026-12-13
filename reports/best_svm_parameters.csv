@@ -1,0 +1,2 @@
+classifier__C,classifier__class_weight,classifier__gamma,classifier__kernel
+1,,auto,rbf
