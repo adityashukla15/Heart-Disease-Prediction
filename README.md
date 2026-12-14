@@ -2,296 +2,322 @@
 
 ### Machine Learning Based Heart Disease Prediction System
 
-\<p align="center">
-&#x20; \<b>Predictive Analytics · Supervised Machine Learning · K-Nearest Neighbors · Streamlit\</b>
-\</p>
+<p align="center">
+  <b>Predictive Analytics · Supervised Machine Learning · K-Nearest Neighbors · Streamlit</b>
+</p>
 
-\<p align="center">
-&#x20; \<img src="[https://img.shields.io/badge/Python-3.10%2B-blue?logo=python](https://img.shields.io/badge/Python-3.10%2B-blue?logo=python)" />
-&#x20; \<img src="[https://img.shields.io/badge/Machine%20Learning-Scikit--learn-orange?logo=scikitlearn](https://img.shields.io/badge/Machine%20Learning-Scikit--learn-orange?logo=scikitlearn)" />
-&#x20; \<img src="[https://img.shields.io/badge/Frontend-Streamlit-FF4B4B?logo=streamlit](https://img.shields.io/badge/Frontend-Streamlit-FF4B4B?logo=streamlit)" />
-&#x20; \<img src="[https://img.shields.io/badge/Status-Completed-success](https://img.shields.io/badge/Status-Completed-success)" />
-\</p>
+<p align="center">
+  <img src="https://img.shields.io/badge/Python-3.10%2B-blue?logo=python" alt="Python" />
+  <img src="https://img.shields.io/badge/Machine%20Learning-Scikit--learn-orange?logo=scikitlearn" alt="Scikit-learn" />
+  <img src="https://img.shields.io/badge/Frontend-Streamlit-FF4B4B?logo=streamlit" alt="Streamlit" />
+  <img src="https://img.shields.io/badge/Status-Completed-success" alt="Project Status" />
+</p>
 
 ---
 
 ## 🌐 Live Demo
 
-🚀 **Try the application here:** [Heart Disease Prediction – Live App](PASTE_YOUR_STREAMLIT_CLOUD_URL_HERE)
+🚀 **Try the application here:**
 
-> Replace the placeholder above with your actual Streamlit Community Cloud URL.
+<p align="center">
+  <a href="https://heart-disease-prediction-gpl4fdfqusenb2awkyv3pt.streamlit.app/">
+    <img src="https://img.shields.io/badge/Launch%20Live%20App-Streamlit-FF4B4B?style=for-the-badge&logo=streamlit" alt="Launch Live App" />
+  </a>
+</p>
 
----
-
-# 📌 1. Problem Statement
-
-Heart disease is one of the major health concerns worldwide. Early identification of potential heart disease indicators can help individuals seek timely medical evaluation and make more informed healthcare decisions.
-
-However, analyzing multiple clinical parameters manually can be challenging. Machine Learning provides an opportunity to study patterns in patient data and build predictive models that classify whether a patient belongs to a heart-disease or no-heart-disease category.
-
-### 🎯 Problem
-
-The objective of this project is to develop a Machine Learning-based Heart Disease Prediction System that:
-
-- Analyzes relevant clinical and medical attributes.
-- Identifies patterns associated with heart disease.
-- Trains and evaluates multiple predictive models.
-- Compares model performance using appropriate evaluation metrics.
-- Optimizes model hyperparameters.
-- Selects a final model based on validation performance.
-- Provides an interactive interface for generating predictions.
+🔗 **Live Application:** https://heart-disease-prediction-gpl4fdfqusenb2awkyv3pt.streamlit.app/
 
 ---
 
-# 💡 2. Proposed Solution
+## 📌 1. Problem Statement
 
-To address the problem, this project implements an end-to-end Machine Learning workflow using the UCI Heart Disease dataset.
+Heart disease is one of the major health concerns worldwide. Early identification of potential heart disease indicators can help individuals seek timely medical evaluation.
 
-The project includes data collection, preprocessing, exploratory data analysis, feature selection, model training, model evaluation, hyperparameter optimization, final model selection, and deployment through Streamlit.
+Traditional diagnosis requires medical examinations, clinical tests, and professional interpretation. Machine learning can help analyze patient health information and identify patterns associated with heart disease.
 
-### ⚙️ Key Features
+The objective of this project is to develop a machine learning-based prediction system that analyzes selected clinical attributes and estimates the likelihood of heart disease.
 
-- 📂 Dataset collection and preprocessing.
-- 🧹 Missing-value handling and data cleaning.
-- 📊 Exploratory Data Analysis (EDA).
-- 🔍 Feature selection using 13 clinical attributes.
-- ✂️ Stratified training, validation, and testing splits.
-- 🤖 K-Nearest Neighbors classification.
-- ⚙️ Hyperparameter optimization using GridSearchCV.
-- 📈 Performance comparison and evaluation.
-- 💾 Saving and exporting the final trained model.
-- 🌐 Interactive Streamlit web application.
-- 🎨 Dark glassmorphism-inspired user interface.
-- ❤️ Estimated heart-disease and no-heart-disease probabilities.
+## 💡 2. Proposed Solution
+
+Heart Disease Prediction V4 is a supervised machine learning project that uses the UCI Heart Disease dataset to train, evaluate, compare, and optimize classification models.
+
+The project follows a structured machine learning workflow, including:
+
+- Data collection and exploration.
+- Data cleaning and preprocessing.
+- Exploratory Data Analysis (EDA).
+- Feature selection and engineering.
+- Stratified training, validation, and testing.
+- Model training and evaluation.
+- Hyperparameter optimization.
+- Final model selection.
+- Model export and Streamlit deployment.
+
+The final application accepts patient information and displays estimated chances of heart disease and no heart disease.
+
+**Important:** This project is for educational and research purposes only. It is not a medical diagnostic tool and must not replace professional medical advice.
 
 ---
 
-# 📊 3. Dataset Information
+## 📊 3. Dataset Information
 
-### Dataset Source
+**Dataset:** UCI Heart Disease Dataset
 
-**UCI Heart Disease Dataset**
+| Dataset Property | Information |
+|---|---|
+| Total Records | 920 |
+| Selected Features | 13 |
+| Original Target | `num` |
+| Final Target | `target_binary` |
+| Problem Type | Binary Classification |
+| Source | UCI Machine Learning Repository |
 
-The project uses the combined UCI Heart Disease dataset containing 920 patient records.
+### Target Variable
 
-- Total records: 920
-- Original target column: `num`
-- Target classes: Binary classification
-- Selected input features: 13
+The original dataset contains a target column named `num`.
 
-### 🎯 Target Variable
+It was converted into a binary classification target:
 
-The original `num` column contains multiple disease severity values.
+- `0` → No Heart Disease
+- `1` → Heart Disease
 
-It is converted into a binary target:
-
-| Original value | Binary target | Meaning          |
-| -------------- | ------------- | ---------------- |
-| 0              | 0             | No Heart Disease |
-| 1, 2, 3, 4     | 1             | Heart Disease    |
-
-The binary target is created using:
+Conversion:
 
 ```python
-target_binary = (num > 0).astype(int)
+df["target_binary"] = (df["num"] > 0).astype(int)
 ```
 
-### 🧬 Selected Features
+### Selected Features
 
-The final model uses the following 13 features:
+The final model uses the following 13 input features:
 
-| No. | Feature  | Description                          |
-| --: | -------- | ------------------------------------ |
-|   1 | age      | Age of the patient                   |
-|   2 | sex      | Sex category                         |
-|   3 | cp       | Chest pain type                      |
-|   4 | trestbps | Resting blood pressure               |
-|   5 | chol     | Serum cholesterol                    |
-|   6 | fbs      | Fasting blood sugar                  |
-|   7 | restecg  | Resting electrocardiographic results |
-|   8 | thalch   | Maximum heart rate achieved          |
-|   9 | exang    | Exercise-induced angina              |
-|  10 | oldpeak  | ST depression induced by exercise    |
-|  11 | slope    | Slope of the ST segment              |
-|  12 | ca       | Number of major vessels              |
-|  13 | thal     | Thalassemia-related category         |
+| Feature | Description |
+|---|---|
+| age | Age of the patient |
+| sex | Sex |
+| cp | Chest pain type |
+| trestbps | Resting blood pressure |
+| chol | Serum cholesterol |
+| fbs | Fasting blood sugar |
+| restecg | Resting ECG results |
+| thalch | Maximum heart rate achieved |
+| exang | Exercise-induced angina |
+| oldpeak | ST depression |
+| slope | Slope of peak exercise ST segment |
+| ca | Number of major vessels |
+| thal | Thalassemia |
 
-The columns `id`, `dataset`, and `num` are not used as model input features.
-
----
-
-# 🧹 4. Data Preprocessing
-
-Data preprocessing is an important stage because raw datasets can contain missing values, inconsistent data, and features with different numerical scales.
-
-The project uses a preprocessing pipeline to prepare the data.
-
-### Preprocessing Techniques
-
-**1. Missing Value Handling**
-
-- Numerical features: Median imputation.
-- Categorical features: Most-frequent-value imputation.
-
-**2. Feature Scaling**
-
-- StandardScaler is applied to numerical features.
-- Scaling helps KNN calculate distances more consistently.
-
-**3. Categorical Encoding**
-
-- OneHotEncoder is used for categorical features.
-- `handle_unknown="ignore"` is used to handle unseen categories.
-
-**4. Data Splitting**
-
-The dataset is divided using stratified splitting.
-
-| Dataset    | Records | Percentage |
-| ---------- | ------: | ---------: |
-| Training   |     644 |        70% |
-| Validation |     138 |        15% |
-| Testing    |     138 |        15% |
-| **Total**  | **920** |   **100%** |
-
-Random state: `42`
-
-Stratification preserves the target-class distribution across the three subsets.
+The columns `id`, `dataset`, and the original target `num` were excluded from the final model inputs.
 
 ---
 
-# 📚 5. Machine Learning Workflow
+## 🧹 4. Data Preprocessing
 
-The project follows a structured Machine Learning development process.
+The preprocessing pipeline was designed to handle missing values and differences in feature scales.
 
-| Module    | Stage                       | Description                                      |
-| --------- | --------------------------- | ------------------------------------------------ |
-| Module 01 | Data Collection             | Dataset acquisition and initial inspection       |
-| Module 02 | Data Cleaning               | Missing-value handling and cleaning              |
-| Module 03 | Exploratory Data Analysis   | Statistical analysis and visualization           |
-| Module 04 | Feature Engineering         | Feature preparation and selection                |
-| Module 05 | Model Training & Evaluation | Data splitting, training, and initial evaluation |
-| Module 06 | Model Evaluation            | Final baseline performance evaluation            |
-| Module 07 | Model Optimization          | Hyperparameter tuning and final model selection  |
+### Numerical Features
 
----
+- Missing values handled using median imputation.
+- Features standardized using StandardScaler.
 
-# 🤖 6. Final Model – K-Nearest Neighbors
+### Categorical Features
 
-The final selected algorithm is **K-Nearest Neighbors (KNN)**.
+- Missing values handled using most-frequent imputation.
+- One-hot encoding applied using OneHotEncoder.
+- Unknown categories handled using `handle_unknown="ignore"`.
 
-KNN is a supervised Machine Learning algorithm used for classification.
+### Train, Validation and Test Split
 
-It predicts the class of a new data point by identifying its nearest training observations and determining the class through their votes.
+The cleaned dataset was divided using stratified sampling.
 
-### Why KNN?
+| Dataset | Records | Percentage |
+|---|---:|---:|
+| Training | 644 | 70% |
+| Validation | 138 | 15% |
+| Testing | 138 | 15% |
+| **Total** | **920** | **100%** |
 
-- Simple and intuitive classification algorithm.
-- Works with numerical and encoded categorical features.
-- Uses distance-based similarity.
-- Supports probability estimates through `predict_proba()`.
-- Provides a useful baseline for evaluating classification performance.
+**Random State:** 42
 
-### Final Selected Parameters
-
-| Parameter           | Selected Value      |
-| ------------------- | ------------------- |
-| Algorithm           | K-Nearest Neighbors |
-| Number of Neighbors | 15                  |
-| Distance Metric     | Manhattan           |
-| Weights             | Uniform             |
-| Distance Parameter  | p = 1               |
+Stratification was used to preserve the target-class distribution across all three datasets.
 
 ---
 
-# ⚙️ 7. Hyperparameter Optimization
+## 🔬 5. Project Workflow – 7 Modules
 
-The original KNN model was compared with an optimized KNN candidate.
+The project was developed through seven structured modules.
 
-GridSearchCV was used to identify suitable hyperparameters.
+### Module 01 – Data Collection
 
-### Optimization Configuration
+- Dataset acquisition.
+- Initial dataset inspection.
+- Understanding dataset structure.
+- Identifying columns and target variables.
 
-| Configuration                           | Value                |
-| --------------------------------------- | -------------------- |
-| Optimization Method                     | GridSearchCV         |
-| Search Combinations                     | 192                  |
-| Cross-Validation                        | 5-Fold Stratified CV |
-| Scoring Metric                          | Balanced Accuracy    |
-| Optimization Data                       | Training Set Only    |
-| Best Neighbors                          | 21                   |
-| Best Weights                            | Uniform              |
-| Best Distance Parameter                 | p = 1                |
-| Best Leaf Size                          | 15                   |
-| Best Cross-Validation Balanced Accuracy | 82.60%               |
+### Module 02 – Data Cleaning
 
-The optimization process was performed without using the test dataset.
+- Handling missing values.
+- Removing unnecessary columns.
+- Data type verification.
+- Duplicate inspection.
+- Creating the cleaned dataset.
 
-### Original vs Optimized KNN
+### Module 03 – Exploratory Data Analysis (EDA)
 
-The following results are from the validation dataset.
+- Univariate analysis.
+- Bivariate analysis.
+- Feature distributions.
+- Correlation analysis.
+- Visual exploration of heart disease patterns.
 
-| Metric            | Original KNN | Optimized KNN |
-| ----------------- | -----------: | ------------: |
-| Accuracy          |       84.78% |        81.88% |
-| Precision         |       85.00% |        84.21% |
-| Recall            |       88.31% |        83.12% |
-| F1-Score          |       86.62% |        83.66% |
-| Balanced Accuracy |   **84.32%** |        81.72% |
-| ROC-AUC           |       88.97% |    **89.28%** |
+### Module 04 – Feature Engineering
 
-### 🏆 Final Model Selection
+- Target variable conversion.
+- Feature selection.
+- Numerical and categorical feature identification.
+- Preprocessing pipeline preparation.
 
-The original KNN model was retained instead of the optimized candidate.
+### Module 05 – Model Training and Evaluation
 
-**Reason:**
+- Stratified train-validation-test splitting.
+- Model training.
+- Validation evaluation.
+- Final test evaluation.
+- Comparison of classification metrics.
 
-- Original KNN achieved higher validation accuracy.
-- It achieved higher validation precision.
+### Module 06 – Model Performance Analysis
+
+- Confusion matrix.
+- Classification report.
+- ROC curve and ROC-AUC.
+- Precision and recall analysis.
+- Sensitivity and specificity.
+- Overfitting and underfitting assessment.
+
+### Module 07 – Hyperparameter Optimization and Final Model Selection
+
+- Canonical baseline reconstruction.
+- KNN hyperparameter optimization.
+- GridSearchCV with 5-fold stratified cross-validation.
+- Validation-based model comparison.
+- Final model selection.
+- Performance comparison report.
+- Model export and verification.
+
+---
+
+## 🤖 6. Machine Learning Models
+
+The project uses the K-Nearest Neighbors (KNN) classification algorithm.
+
+### Original KNN Model
+
+| Parameter | Value |
+|---|---|
+| Algorithm | K-Nearest Neighbors |
+| Number of Neighbors | 15 |
+| Distance Metric | Manhattan |
+| Minkowski Parameter (p) | 1 |
+| Weights | Uniform |
+
+### Hyperparameter Optimization
+
+GridSearchCV was used to identify a better combination of hyperparameters.
+
+| Optimization Property | Value |
+|---|---|
+| Search Combinations | 192 |
+| Cross-Validation Folds | 5 |
+| Cross-Validation Strategy | StratifiedKFold |
+| Scoring Metric | Balanced Accuracy |
+| Optimization Dataset | Training Set Only |
+
+**Best optimized candidate:**
+
+| Parameter | Value |
+|---|---|
+| Number of Neighbors | 21 |
+| Weights | Uniform |
+| Distance Metric | Manhattan |
+| Minkowski Parameter (p) | 1 |
+| Leaf Size | 15 |
+| Best CV Balanced Accuracy | 82.60% |
+
+### Final Model Selection
+
+The optimized candidate was not automatically selected just because it achieved the best cross-validation score.
+
+Both models were compared using the validation dataset.
+
+The original KNN model achieved better validation balanced accuracy and was retained as the final selected model.
+
+This approach ensures that model selection is based on the project's predefined evaluation metric rather than simply choosing the model with the most optimized parameters.
+
+---
+
+## 📈 7. Original vs Optimized Model Comparison
+
+The following comparison uses the validation dataset.
+
+| Metric | Original KNN | Optimized KNN |
+|---|---:|---:|
+| Accuracy | **84.78%** | 81.88% |
+| Precision | **85.00%** | 84.21% |
+| Recall | **88.31%** | 83.12% |
+| F1 Score | **86.62%** | 83.66% |
+| Balanced Accuracy | **84.32%** | 81.72% |
+| ROC-AUC | 88.97% | **89.28%** |
+
+### Final Decision
+
+The original KNN model was selected because:
+
+- It achieved higher validation accuracy.
 - It achieved higher validation recall.
-- It achieved a higher validation F1-score.
+- It achieved higher validation F1 score.
 - It achieved higher validation balanced accuracy.
+- It performed better on the primary selection metric.
 
-Although the optimized candidate achieved a slightly higher ROC-AUC, the original KNN performed better on the primary selection metric: validation balanced accuracy.
+The optimized candidate achieved a slightly higher ROC-AUC, but its overall validation performance was lower.
 
-Therefore, the original KNN was selected as the final model.
+**Final Selected Model:** Original KNN – 15 Neighbors, Manhattan Distance, Uniform Weights.
 
 ---
 
-# 📈 8. Final Model Performance
+## 🏆 8. Final Model Performance
 
-The selected original KNN model was evaluated on training, validation, and testing datasets.
+The final selected model was evaluated on training, validation, and testing datasets.
 
-### Final Performance Comparison
+### Performance Comparison
 
-| Metric            | Training | Validation |    Testing |
-| ----------------- | -------: | ---------: | ---------: |
-| Accuracy          |   83.23% |     84.78% |     80.43% |
-| Precision         |   82.80% |     85.00% |     82.67% |
-| Recall            |   87.92% |     88.31% |     81.58% |
-| F1-Score          |   85.29% |     86.62% |     82.12% |
-| Balanced Accuracy |   82.68% |     84.32% |     80.31% |
-| ROC-AUC           |   90.49% |     88.97% | **91.47%** |
+| Metric | Training | Validation | Testing |
+|---|---:|---:|---:|
+| Accuracy | 83.23% | 84.78% | 80.43% |
+| Precision | 82.80% | 85.00% | 82.67% |
+| Recall | 87.92% | 88.31% | 81.58% |
+| F1 Score | 85.29% | 86.62% | 82.12% |
+| Balanced Accuracy | 82.68% | 84.32% | 80.31% |
+| ROC-AUC | 90.49% | 88.97% | 91.47% |
 
-### 📌 Test Dataset Results
+### Test Dataset Results
 
-| Evaluation Metric      | Result |
-| ---------------------- | -----: |
-| Test Accuracy          | 80.43% |
-| Test Precision         | 82.67% |
-| Test Recall            | 81.58% |
-| Test F1-Score          | 82.12% |
+| Evaluation Metric | Result |
+|---|---:|
+| Test Accuracy | 80.43% |
+| Test Precision | 82.67% |
+| Test Recall | 81.58% |
+| Test F1 Score | 82.12% |
 | Test Balanced Accuracy | 80.31% |
-| Test ROC-AUC           | 91.47% |
+| Test ROC-AUC | 91.47% |
 
 ### Confusion Matrix
 
 ```text
                  Predicted
-               No Disease  Disease
+                 0      1
 
-Actual No Disease     49       13
-Actual Disease        14       62
+Actual  0       49     13
+        1       14     62
 ```
 
 - True Negatives: 49
@@ -299,100 +325,78 @@ Actual Disease        14       62
 - False Negatives: 14
 - True Positives: 62
 
-Total test records: 138
+**Correct Predictions:** 111 out of 138
 
-Correct predictions: 111
+**Incorrect Predictions:** 27 out of 138
 
-Incorrect predictions: 27
+### Model Fit Assessment
 
-### 📊 Model Fit Analysis
+The training accuracy is 83.23%, while the testing accuracy is 80.43%.
 
-The training accuracy is 83.23%, while testing accuracy is 80.43%.
+The difference is approximately 2.80 percentage points.
 
-The training-testing accuracy gap is approximately 2.80 percentage points.
-
-This relatively small gap does not indicate severe overfitting by itself. The validation and testing results also provide useful evidence about generalization performance.
+This relatively small gap does not indicate strong overfitting by itself. However, generalization should be assessed using the complete set of evaluation metrics and independent data.
 
 ---
 
-# 🏆 9. Best Model Summary
+## 🖥️ 9. Streamlit Web Application
 
-The final selected model is:
-
-**Original K-Nearest Neighbors**
-
-| Property                     | Final Result |
-| ---------------------------- | ------------ |
-| Selected Model               | Original KNN |
-| Neighbors                    | 15           |
-| Distance                     | Manhattan    |
-| Weights                      | Uniform      |
-| Training Accuracy            | 83.23%       |
-| Validation Accuracy          | 84.78%       |
-| Testing Accuracy             | 80.43%       |
-| Validation Balanced Accuracy | 84.32%       |
-| Test ROC-AUC                 | 91.47%       |
-
-The final model was saved as a complete preprocessing and prediction pipeline so that the same transformations are applied during inference.
-
-### Final Model Artifacts
-
-- `models/heart_disease_original_knn.joblib`
-- `models/heart_disease_optimized_knn_candidate.joblib`
-- `models/heart_disease_selected_final_model.joblib`
-- `models/trained_model.pkl`
-
-The original Module 05 final model artifact was preserved separately.
-
----
-
-# 🖥️ 10. Application Interface
-
-The project includes an interactive Streamlit application called **CardioLens**.
+The project includes an interactive web application built using Streamlit.
 
 ### Application Features
 
-- 🌙 Modern dark-themed interface.
-- ✨ Glassmorphism-inspired UI.
-- 🔤 Modern typography.
-- 🧑 Patient information input form.
-- 🩺 Clinical parameter input fields.
-- ⚡ Real-time model prediction.
-- ❤️ Estimated chance of heart disease.
-- 💚 Estimated chance of no heart disease.
-- 📊 Probability breakdown.
-- 🧠 Model information and performance snapshot.
-- ⚠️ Medical disclaimer.
+- Modern dark glassmorphism-inspired interface.
+- Patient information input form.
+- 13 clinical input features.
+- Machine learning-based prediction.
+- Estimated heart disease probability.
+- Estimated no heart disease probability.
+- Prediction result visualization.
+- Model information and evaluation details.
 
 ### Prediction Output
 
-The application provides two estimated class probabilities:
+Instead of displaying technical class labels such as Class 0 and Class 1, the application presents:
 
-1. **Estimated chance – Heart Disease**
-2. **Estimated chance – No Heart Disease**
+- **Estimated Chance – Heart Disease**
+- **Estimated Chance – No Heart Disease**
 
-These values are generated using the selected model's `predict_proba()` method.
+The application uses `predict_proba()` to retrieve the model's class probabilities.
 
-They represent model-estimated class probabilities, not calibrated clinical risk scores or confirmed medical diagnoses.
+Example:
+
+```python
+probabilities = model.predict_proba(input_data)[0]
+
+no_disease_chance = probabilities[0] * 100
+disease_chance = probabilities[1] * 100
+```
+
+These values represent the model's estimated class probabilities, not clinically calibrated individual risk.
 
 ---
 
-# 📁 11. Project Folder Structure
+## 📁 10. Project Structure
+
+The following is the intended project organization. Adjust filenames and folders to match the files actually committed to your GitHub repository.
 
 ```text
 Heart-Disease-Prediction-V4/
 │
 ├── data/
-│   ├── raw_data.csv
-│   └── cleaned_data.csv
+│   ├── raw/
+│   │   └── heart_disease_raw.csv
+│   │
+│   └── processed/
+│       └── heart_disease_cleaned.csv
 │
 ├── notebooks/
 │   ├── 01_data_collection.ipynb
 │   ├── 02_data_cleaning.ipynb
 │   ├── 03_EDA.ipynb
 │   ├── 04_feature_engineering.ipynb
-│   ├── 05_model_training.ipynb
-│   ├── 06_model_evaluation.ipynb
+│   ├── 05_model_training_evaluation.ipynb
+│   ├── 06_model_performance_analysis.ipynb
 │   └── 07_model_optimization.ipynb
 │
 ├── models/
@@ -402,71 +406,56 @@ Heart-Disease-Prediction-V4/
 │   ├── heart_disease_selected_final_model.joblib
 │   └── trained_model.pkl
 │
-├── src/
-│   └── preprocessing.py
-│
 ├── reports/
-│   ├── figures/
 │   ├── module_07_final_performance_comparison.csv
 │   ├── module_07_final_comprehensive_report.json
 │   └── module_07_final_model_selection.json
 │
-├── train.py
-├── predict.py
 ├── app.py
 ├── requirements.txt
-├── Project_Report.pdf
-├── Presentation.pptx
 └── README.md
 ```
 
-*Note: This is the documented project layout. Keep filenames consistent with the actual files committed to your repository.*
+---
+
+## 🛠️ 11. Technologies Used
+
+| Category | Technologies |
+|---|---|
+| Programming Language | Python |
+| Data Manipulation | Pandas, NumPy |
+| Data Visualization | Matplotlib, Seaborn |
+| Machine Learning | Scikit-learn |
+| Model Optimization | GridSearchCV |
+| Model Serialization | Joblib, Pickle |
+| Web Framework | Streamlit |
+| Development Environment | Google Colab, VS Code |
+| Version Control | Git, GitHub |
+| Deployment | Streamlit Community Cloud |
 
 ---
 
-# 🛠️ 12. Technologies Used
+## ⚙️ 12. Installation and Setup
 
-| Technology                | Purpose                             |
-| ------------------------- | ----------------------------------- |
-| Python                    | Core programming language           |
-| Pandas                    | Data manipulation                   |
-| NumPy                     | Numerical operations                |
-| Matplotlib                | Data visualization                  |
-| Seaborn                   | Statistical visualization           |
-| Scikit-learn              | Machine Learning and preprocessing  |
-| Joblib                    | Model serialization                 |
-| Pickle                    | Model export and loading            |
-| Jupyter Notebook          | Experimentation and development     |
-| Google Colab              | Cloud-based notebook environment    |
-| Streamlit                 | Web application                     |
-| Git & GitHub              | Version control and project hosting |
-| Streamlit Community Cloud | Application deployment              |
-
----
-
-# 💻 13. Installation and Setup
-
-Follow these steps to run the project on your local machine.
-
-### Step 1: Clone the Repository
+### Step 1 – Clone the Repository
 
 ```bash
 git clone YOUR_GITHUB_REPOSITORY_URL
 ```
 
-### Step 2: Navigate to the Project Directory
+### Step 2 – Navigate to the Project Directory
 
 ```bash
 cd Heart-Disease-Prediction-V4
 ```
 
-### Step 3: Create a Virtual Environment
+### Step 3 – Create a Virtual Environment
 
 ```bash
 python -m venv venv
 ```
 
-### Step 4: Activate the Virtual Environment
+### Step 4 – Activate the Environment
 
 **Windows PowerShell:**
 
@@ -474,33 +463,19 @@ python -m venv venv
 .\venv\Scripts\Activate.ps1
 ```
 
-**Windows CMD:**
-
-```cmd
-venv\Scripts\activate
-```
-
-### Step 5: Install Dependencies
+### Step 5 – Install Dependencies
 
 ```bash
 pip install -r requirements.txt
 ```
 
-If you do not have a requirements file yet, install the core application dependencies:
-
-```bash
-pip install streamlit pandas numpy scikit-learn joblib
-```
-
-### Step 6: Run the Streamlit Application
+### Step 6 – Run the Streamlit Application
 
 ```bash
 streamlit run app.py
 ```
 
-The application will open in your browser.
-
-Default local address:
+The application will be available at:
 
 ```text
 http://localhost:8501
@@ -508,101 +483,77 @@ http://localhost:8501
 
 ---
 
-# 📦 14. Model Usage
+## 📦 13. Requirements
 
-The final trained model is stored at:
+Example `requirements.txt`:
 
 ```text
-models/trained_model.pkl
+streamlit
+pandas
+numpy
+scikit-learn
+joblib
 ```
 
-Example of loading the model:
-
-```python
-import pickle
-import pandas as pd
-
-with open("models/trained_model.pkl", "rb") as file:
-    model = pickle.load(file)
-
-features = [
-    "age", "sex", "cp", "trestbps", "chol",
-    "fbs", "restecg", "thalch", "exang",
-    "oldpeak", "slope", "ca", "thal"
-]
-
-sample = pd.DataFrame(
-    [[45, 1, 0, 120, 200, 0, 0,
-      150, 0, 1.0, 1, 0, 1]],
-    columns=features
-)
-
-prediction = model.predict(sample)
-probabilities = model.predict_proba(sample)
-
-print("Prediction:", prediction)
-print("Probabilities:", probabilities)
-```
-
-The model expects the same feature names, feature order, and category encodings used during training.
+Use compatible package versions with the environment in which the model was trained. If the application loads a pickle model, the scikit-learn version should be compatible with the training environment.
 
 ---
 
-# 🔬 15. Evaluation Metrics Explained
+## 📏 14. Evaluation Metrics Explained
 
-The project uses several evaluation metrics to understand model performance.
+| Metric | Meaning |
+|---|---|
+| Accuracy | Overall proportion of correct predictions |
+| Precision | Proportion of positive predictions that are correct |
+| Recall | Proportion of actual positive cases correctly identified |
+| F1 Score | Harmonic mean of precision and recall |
+| Balanced Accuracy | Average recall across both classes |
+| ROC-AUC | Measures the model's ability to distinguish between the two classes |
+| Specificity | Proportion of actual negative cases correctly identified |
+| Sensitivity | Proportion of actual positive cases correctly identified |
 
-| Metric            | Meaning                                                     |
-| ----------------- | ----------------------------------------------------------- |
-| Accuracy          | Percentage of total correct predictions                     |
-| Precision         | Percentage of positive predictions that were correct        |
-| Recall            | Percentage of actual positive cases correctly identified    |
-| F1-Score          | Harmonic mean of precision and recall                       |
-| Balanced Accuracy | Average recall across the two classes                       |
-| ROC-AUC           | Measures the model's ability to distinguish between classes |
-
-Balanced accuracy was selected as the primary metric for hyperparameter optimization because it considers performance across both target classes.
-
----
-
-# ⚠️ 16. Limitations and Disclaimer
-
-- This application is an educational Machine Learning project.
-- Predictions depend on the quality and characteristics of the training dataset.
-- Model-estimated probabilities are not calibrated medical risk scores.
-- The model may not generalize to every population or clinical setting.
-- A prediction must not be used as a substitute for professional medical evaluation.
-- The application does not diagnose heart disease or recommend treatment.
-
-**Always consult a qualified healthcare professional for medical concerns.**
+Using multiple metrics provides a more complete understanding of model performance than accuracy alone.
 
 ---
 
-# 🚀 17. Future Improvements
+## 🔮 15. Future Improvements
 
-Potential future enhancements include:
+Potential improvements for future versions include:
 
-- 📊 More comprehensive model comparison.
-- 🧠 Experimentation with additional classification algorithms.
-- 📈 Improved model calibration.
-- 🔍 Explainable AI using SHAP or LIME.
-- 📱 Responsive mobile-first interface improvements.
-- 📄 Downloadable prediction reports.
-- 🗃️ Prediction history and analytics.
-- 🔐 User authentication and secure data handling.
-- 🐳 Docker-based deployment.
-- ☁️ Deployment on additional cloud platforms.
+- Experimenting with Random Forest and Support Vector Machines.
+- Comparing KNN with Logistic Regression and Gradient Boosting.
+- Exploring advanced feature selection methods.
+- Applying probability calibration.
+- Adding explainable AI using SHAP.
+- Improving the user interface and prediction visualizations.
+- Evaluating the model on an independent external dataset.
+- Adding model monitoring and performance tracking.
 
 ---
 
-# 👨‍💻 18. Author
+## ⚠️ 16. Disclaimer
 
-**Developed as an end-to-end Machine Learning project.**
+This project is developed for educational, academic, and machine learning experimentation purposes.
 
-### Heart Disease Prediction V4
+The predictions generated by this application are based on patterns learned from the training dataset. They are not medical diagnoses or clinically validated risk assessments.
 
-Built with Python, Scikit-learn, Pandas, NumPy, and Streamlit.
+Do not use this application to make medical decisions. Always consult a qualified healthcare professional for medical evaluation and advice.
 
 ---
 
-\<p align="center">   ❤️ \<b>Heart Disease Prediction V4\</b>   \<br>   \<i>Turning Clinical Data into Machine Learning Insights.\</i> \</p>
+## 👨‍💻 17. Author
+
+**Aditya Shukla**
+
+Machine Learning | AI | Full Stack Development | Cloud Computing
+
+- GitHub: [Your GitHub Profile](YOUR_GITHUB_PROFILE_URL)
+- LinkedIn: [Your LinkedIn Profile](YOUR_LINKEDIN_PROFILE_URL)
+
+---
+
+<p align="center">
+  <b>❤️ Heart Disease Prediction V4</b>
+  <br />
+  <i>Turning healthcare data into meaningful machine learning insights.</i>
+</p>
