@@ -1,164 +1,109 @@
-# ❤️ Heart Disease Prediction using Machine Learning
+# Heart Disease Prediction
 
-A Machine Learning-based Heart Disease Prediction System that analyzes patient medical data and predicts the presence of heart disease using multiple classification algorithms.
+A machine learning web application that estimates the presence of heart disease from 13 clinical and demographic inputs. The project uses an optimized Support Vector Machine (SVM) pipeline and provides an interactive Streamlit interface.
 
-## 📌 Project Overview
+## Live Application
 
-This project uses the Cleveland Heart Disease dataset to build and evaluate machine learning classification models. It explores different algorithms, compares their performance, and selects the best-performing model.
+[Open the Heart Disease Prediction app](https://heart-disease-prediction-gpl4fdfqusenb2awkyv3pt.streamlit.app/)
 
-The project is developed using Python and Scikit-learn.
+## Features
 
-## 🎯 Objectives
+- Interactive patient assessment form
+- Optimized SVM classification pipeline
+- Disease and no-disease prediction results
+- Prediction probability display
+- Responsive medical analytics interface
 
-- Analyze and preprocess the heart disease dataset.
-- Perform Exploratory Data Analysis (EDA).
-- Visualize important features and their relationships.
-- Implement multiple Machine Learning algorithms.
-- Evaluate and compare model performance.
-- Perform hyperparameter tuning using GridSearchCV.
-- Train and save the final prediction model.
+## Model Performance
 
-## 📂 Dataset
+The optimized SVM was evaluated on the held-out test set.
 
-- **Dataset:** Cleveland Heart Disease Dataset
-- **Records:** 303 patients
-- **Input Features:** 13
-- **Target Variable:** Heart Disease (`0` = No Disease, `1` = Disease Present)
+| Metric | Score |
+|---|---:|
+| Accuracy | 89.13% |
+| Precision | 86.36% |
+| Recall | 90.48% |
+| F1-Score | 88.37% |
+| ROC-AUC | 95.05% |
 
-## 🛠️ Technologies & Libraries
+The 13 input features are: age, sex, chest pain type, resting blood pressure, serum cholesterol, fasting blood sugar, resting ECG result, maximum heart rate, exercise-induced angina, oldpeak, ST segment slope, number of major vessels, and thalassemia.
+
+## Technology Stack
 
 - Python
+- Streamlit
 - Pandas
 - NumPy
-- Matplotlib
-- Seaborn
 - Scikit-learn
 - Joblib
+- Plotly
 
-## 🤖 Machine Learning Algorithms
-
-The following classification algorithms were implemented:
-
-1. Logistic Regression
-2. Decision Tree Classifier
-3. Random Forest Classifier
-4. K-Nearest Neighbors (KNN)
-5. Support Vector Machine (SVM)
-
-## 📊 Model Performance
-
-Random Forest achieved the best performance among the five evaluated algorithms.
-
-| Evaluation Metric | Score |
-|---|---:|
-| Accuracy | **91.80%** |
-| Precision | 87.10% |
-| Recall | 96.43% |
-| F1-Score | 91.53% |
-
-The model was evaluated on a held-out test dataset containing 61 records.
-
-## ⚙️ Project Workflow
-
-1. Data Loading
-2. Dataset Exploration
-3. Exploratory Data Analysis
-4. Data Cleaning
-5. Data Visualization
-6. Feature Engineering
-7. Data Preprocessing
-8. Train-Test Split
-9. Machine Learning Model Implementation
-10. Model Evaluation
-11. Model Comparison
-12. Hyperparameter Tuning
-13. Final Model Training
-14. Model Saving and Loading
-15. Conclusion and Future Scope
-
-## 💾 Model Saving
-
-The final Random Forest pipeline was saved using Joblib.
-
-```python
-import joblib
-
-joblib.dump(final_model, 'heart_disease_model.pkl')
-
-# Load the saved model
-loaded_model = joblib.load('heart_disease_model.pkl')
-```
-
-The saved model was successfully loaded and its predictions were verified against the original model.
-
-## 📁 Repository Structure
+## Project Structure
 
 ```text
-Heart-Disease-Prediction-ML/
-│
-├── notebooks/
-│   └── Heart_Disease_Prediction.ipynb
-│
-├── dataset/
-│   └── processed.cleveland.data
-│
-├── models/
-│   └── heart_disease_model.pkl
-│
-├── README.md
+Heart-Disease-Prediction/
+├── app.py
 ├── requirements.txt
-└── .gitignore
+├── data/
+│   ├── cleaned_data.csv
+│   └── raw_data.csv
+├── models/
+│   ├── optimized_svm_pipeline.pkl
+│   ├── trained_model.pkl
+│   └── best_model_name.txt
+├── notebooks/
+│   ├── 01_data_collection.ipynb
+│   ├── 02_data_cleaning.ipynb
+│   ├── 03_EDA.ipynb
+│   ├── 04_feature_engineering.ipynb
+│   ├── 05_model_training.ipynb
+│   ├── 06_model_evaluation.ipynb
+│   └── 07_model_optimization.ipynb
+├── reports/
+└── src/
 ```
 
-## 🚀 How to Run
+## Run Locally
 
-1. Clone the repository:
+### 1. Clone the repository
 
 ```bash
-git clone https://github.com/YOUR-USERNAME/Heart-Disease-Prediction-ML.git
+git clone https://github.com/adityashukla15/Heart-Disease-Prediction.git
+cd Heart-Disease-Prediction
 ```
 
-2. Navigate to the project directory:
+### 2. Create a virtual environment
 
 ```bash
-cd Heart-Disease-Prediction-ML
+python -m venv .venv
 ```
 
-3. Install the required libraries:
+Activate it on Windows:
+
+```bash
+.venv\Scripts\activate
+```
+
+### 3. Install dependencies
 
 ```bash
 pip install -r requirements.txt
 ```
 
-4. Open the notebook:
+### 4. Start the application
 
 ```bash
-jupyter notebook
+streamlit run app.py
 ```
 
-5. Open `Heart_Disease_Prediction.ipynb` and execute the cells in order.
+Open the local URL shown in the terminal, usually `http://localhost:8501`.
 
-Alternatively, upload the notebook to Google Colab and run it there.
+## Important Disclaimer
 
-## 🔮 Future Scope
+This application is for educational and academic purposes only. It is not a medical device and must not be used to diagnose heart disease or replace consultation with a qualified healthcare professional.
 
-- Use larger and more diverse datasets.
-- Explore additional machine learning algorithms.
-- Improve model generalization through cross-validation.
-- Develop a user-friendly web application.
-- Integrate Explainable AI techniques.
-- Explore cloud deployment.
-
-## ⚠️ Disclaimer
-
-This project is developed for educational and academic purposes only. It is not intended to provide medical diagnosis or replace professional medical advice.
-
-## 👨‍💻 Author
+## Author
 
 **Aditya Shukla**
 
-B.Tech – Computer Science and Engineering (Cloud Computing)
-
----
-
-⭐ If you find this project interesting, consider giving the repository a star!
+B.Tech - Computer Science and Engineering (Cloud Computing)
