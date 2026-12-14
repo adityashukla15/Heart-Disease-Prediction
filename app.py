@@ -1,415 +1,392 @@
 
 import streamlit as st
 import pandas as pd
-import joblib
-import plotly.graph_objects as go
+import pickle
 from pathlib import Path
 
-# --------------------------------------------------
-# PAGE CONFIGURATION
-# --------------------------------------------------
+# =========================================================
+# PAGE CONFIG
+# =========================================================
 
 st.set_page_config(
-    page_title="Cardio AI | Heart Disease Prediction",
+    page_title="CardioLens | Heart Disease Prediction",
     page_icon="❤️",
-    layout="wide",
-    initial_sidebar_state="expanded"
+    layout="wide"
 )
 
-# --------------------------------------------------
-# CUSTOM CSS
-# --------------------------------------------------
+BASE_DIR = Path(__file__).resolve().parent
+MODEL_PATH = BASE_DIR / "models" / "trained_model.pkl"
+
+FEATURE_NAMES = [
+    "age", "sex", "cp", "trestbps", "chol",
+    "fbs", "restecg", "thalch", "exang",
+    "oldpeak", "slope", "ca", "thal"
+]
+
+# =========================================================
+# DARK GLASS UI
+# =========================================================
 
 st.markdown("""
 <style>
-@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap');
 
-html, body, [class*="css"] {
+.stApp {
+    background:
+        radial-gradient(circle at 10% 5%, #152b4a 0%, transparent 30%),
+        radial-gradient(circle at 90% 15%, #241c45 0%, transparent 30%),
+        #080d18;
+    color: #edf3ff;
     font-family: 'DM Sans', sans-serif;
 }
 
-.stApp {
-    background: #080F1B;
-    color: #E8F0F8;
-}
-
-header[data-testid="stHeader"] {
-    background: transparent;
+header, footer {
+    visibility: hidden;
 }
 
 .block-container {
-    padding: 2rem 3rem 3rem 3rem;
-    max-width: 1500px;
+    max-width: 1250px;
+    padding-top: 2rem;
+    padding-bottom: 3rem;
 }
 
-[data-testid="stSidebar"] {
-    background: #0D1929;
-    border-right: 1px solid #1D3045;
-}
-
-[data-testid="stSidebar"] * {
-    color: #DCE8F5;
+h1, h2, h3, h4 {
+    font-family: 'Manrope', sans-serif !important;
+    color: #edf3ff !important;
 }
 
 .hero {
-    background: linear-gradient(120deg, #102A40, #102D37);
-    border: 1px solid #24475B;
-    padding: 30px;
-    border-radius: 20px;
-    margin-bottom: 28px;
+    text-align: center;
+    padding: 30px 0;
 }
 
-.hero-label {
-    color: #48D6C5;
-    font-size: 12px;
+.hero-tag {
+    color: #8fc1ff;
+    background: rgba(101,168,255,.10);
+    border: 1px solid rgba(101,168,255,.25);
+    padding: 8px 16px;
+    border-radius: 30px;
+    font-size: 11px;
     font-weight: 700;
     letter-spacing: 2px;
 }
 
-.hero h1 {
-    color: #F1F7FC;
-    font-size: 35px;
+.hero-title {
+    font-size: 55px;
     font-weight: 800;
-    margin: 8px 0;
+    letter-spacing: -2px;
+    margin: 18px 0 5px;
 }
 
-.hero p {
-    color: #A8BDCE;
-    font-size: 15px;
-    margin-bottom: 0;
+.hero-title span {
+    color: #65a8ff;
 }
 
-.section-heading {
-    color: #F1F7FC;
-    font-size: 21px;
-    font-weight: 700;
-    margin: 15px 0;
+.hero-subtitle {
+    color: #91a1bb;
+    font-size: 16px;
 }
 
-.metric-card {
-    background: #101E30;
-    border: 1px solid #20354C;
-    padding: 20px;
-    border-radius: 15px;
-    min-height: 115px;
-}
-
-.metric-label {
-    color: #8FA7BB;
-    font-size: 13px;
-    font-weight: 600;
-}
-
-.metric-value {
-    color: #F1F7FC;
-    font-size: 26px;
-    font-weight: 800;
-    margin-top: 8px;
-}
-
-.result-card {
-    background: linear-gradient(135deg, #102D38, #102238);
-    border: 1px solid #27616A;
-    padding: 25px;
-    border-radius: 18px;
-    margin-top: 20px;
-}
-
-.result-title {
-    color: #8FA7BB;
-    font-size: 13px;
-    font-weight: 600;
-}
-
-.result-value {
-    color: #48D6C5;
-    font-size: 30px;
-    font-weight: 800;
-    margin-top: 8px;
-}
-
-div[data-testid="stForm"] {
-    background: #101E30;
-    border: 1px solid #20354C;
-    border-radius: 16px;
+.glass-card {
+    background: rgba(20, 30, 49, .78);
+    border: 1px solid rgba(255,255,255,.09);
+    border-radius: 20px;
     padding: 24px;
+    margin-bottom: 18px;
+    box-shadow: 0 15px 40px rgba(0,0,0,.18);
 }
 
-.stButton > button, 
-div[data-testid="stFormSubmitButton"] > button {
-    background: linear-gradient(90deg, #13A99A, #32C6B6);
-    color: #06141C !important;
-    border: none;
-    border-radius: 10px;
+.eyebrow {
+    color: #65a8ff;
+    font-size: 11px;
     font-weight: 800;
-    min-height: 48px;
+    letter-spacing: 1.6px;
+}
+
+.small-note {
+    color: #91a1bb;
+    font-size: 13px;
+    line-height: 1.8;
+}
+
+.metric {
+    color: #35d6a0;
+    font-size: 38px;
+    font-weight: 800;
+    font-family: 'Manrope', sans-serif;
+}
+
+hr {
+    border-color: rgba(255,255,255,.10);
+}
+
+.stTextInput input,
+.stNumberInput input,
+.stSelectbox div[data-baseweb="select"] {
+    background: rgba(255,255,255,.05) !important;
+    color: white !important;
+    border-radius: 10px !important;
+}
+
+.stButton button,
+.stFormSubmitButton button {
     width: 100%;
-}
-
-.stButton > button:hover,
-div[data-testid="stFormSubmitButton"] > button:hover {
-    background: #54E0D0;
-    color: #06141C !important;
+    background: linear-gradient(110deg,#367ff0,#7457d9);
+    color: white;
     border: none;
+    border-radius: 12px;
+    padding: 13px;
+    font-weight: 800;
 }
 
-label, .stSelectbox label, .stNumberInput label {
-    color: #C6D5E3 !important;
-    font-weight: 600 !important;
+.stButton button:hover,
+.stFormSubmitButton button:hover {
+    color: white;
+    border: none;
+    box-shadow: 0 5px 25px rgba(69,119,238,.35);
 }
 
-div[data-baseweb="select"] > div,
-div[data-testid="stNumberInput"] input {
-    background: #17283C;
-    border-color: #304960;
-    color: #F1F7FC;
+div[data-testid="stMetric"] {
+    background: rgba(255,255,255,.04);
+    padding: 18px;
+    border: 1px solid rgba(255,255,255,.09);
+    border-radius: 14px;
+}
+
+.stProgress > div > div > div {
+    background: linear-gradient(90deg,#3989f7,#35d6a0);
+}
+
+.result-positive {
+    border-left: 4px solid #ff6b81;
+}
+
+.result-negative {
+    border-left: 4px solid #35d6a0;
 }
 
 div[data-testid="stAlert"] {
     border-radius: 12px;
 }
 
-.footer {
-    color: #71869A;
-    text-align: center;
-    font-size: 12px;
-    border-top: 1px solid #20354C;
-    padding-top: 20px;
-    margin-top: 45px;
-}
-
-div[data-testid="stMetric"] {
-    background: #101E30;
-    border: 1px solid #20354C;
-    padding: 16px;
-    border-radius: 14px;
-}
-
-div[data-testid="stMetricLabel"] {
-    color: #8FA7BB;
-}
-
-div[data-testid="stMetricValue"] {
-    color: #F1F7FC;
-}
-
 </style>
 """, unsafe_allow_html=True)
 
-
-# --------------------------------------------------
+# =========================================================
 # MODEL LOADING
-# --------------------------------------------------
-
-MODEL_PATH = (
-    Path(__file__).resolve().parent
-    / "models"
-    / "optimized_svm_pipeline.pkl"
-)
-
+# =========================================================
 
 @st.cache_resource
 def load_model():
-    return joblib.load(MODEL_PATH)
+    if not MODEL_PATH.exists():
+        raise FileNotFoundError(
+            f"Model file not found: {MODEL_PATH}"
+        )
+
+    with open(MODEL_PATH, "rb") as file:
+        return pickle.load(file)
 
 
 try:
     model = load_model()
-except FileNotFoundError:
-    st.error(
-        "Model file not found. Please ensure "
-        "models/optimized_svm_pipeline.pkl exists."
+except Exception as error:
+    st.error(f"Unable to load model: {error}")
+    st.info(
+        "Check that models/trained_model.pkl exists "
+        "inside your project directory."
     )
     st.stop()
-except Exception as e:
-    st.error(f"Unable to load model: {e}")
-    st.stop()
 
-
-# --------------------------------------------------
-# SIDEBAR
-# --------------------------------------------------
-
-with st.sidebar:
-
-    st.markdown("""
-    <div style="text-align:center; padding:15px 0 25px 0;">
-        <div style="font-size:48px;">❤️</div>
-        <h2 style="margin:5px 0; color:#48D6C5;">CARDIO AI</h2>
-        <p style="color:#8299AD; font-size:12px;">
-            INTELLIGENT HEALTH ANALYTICS
-        </p>
-    </div>
-    """, unsafe_allow_html=True)
-
-    st.divider()
-
-    st.markdown("### Navigation")
-    st.markdown("🏠  Heart Assessment")
-    st.markdown("📊  Model Overview")
-    st.markdown("🧠  Prediction Engine")
-
-    st.divider()
-
-    st.markdown("### Model Information")
-    st.markdown("""
-    **Algorithm:** Support Vector Machine
-
-    **Pipeline:** Preprocessing + SVM
-
-    **Input Features:** 13
-
-    **Dataset:** Cleveland Heart Disease
-    """)
-
-    st.divider()
-
-    st.caption("Academic Machine Learning Project")
-    st.caption("Version 1.0.0")
-
-
-# --------------------------------------------------
+# =========================================================
 # HERO SECTION
-# --------------------------------------------------
+# =========================================================
 
 st.markdown("""
 <div class="hero">
-    <div class="hero-label">MACHINE LEARNING • HEALTH ANALYTICS</div>
-    <h1>Heart Disease Prediction</h1>
-    <p>
-        An intelligent machine learning interface for
-        educational heart disease risk prediction.
-        Enter patient parameters to generate a model estimate.
-    </p>
+    <span class="hero-tag">MACHINE LEARNING · HEALTH ANALYTICS</span>
+    <div class="hero-title">Cardio<span>Lens</span></div>
+    <div class="hero-subtitle">
+        Heart Disease Prediction System
+    </div>
 </div>
 """, unsafe_allow_html=True)
 
+st.write("")
 
-# --------------------------------------------------
-# TOP METRICS
-# --------------------------------------------------
+# =========================================================
+# MODEL SNAPSHOT
+# =========================================================
 
-m1, m2, m3 = st.columns(3)
+snapshot_col, info_col = st.columns([1.2, 1])
 
-with m1:
-    st.markdown("""
-    <div class="metric-card">
-        <div class="metric-label">MODEL ALGORITHM</div>
-        <div class="metric-value">SVM</div>
-    </div>
-    """, unsafe_allow_html=True)
+with snapshot_col:
+    with st.container(border=True):
+        st.markdown('<p class="eyebrow">MODEL SNAPSHOT</p>',
+                    unsafe_allow_html=True)
 
-with m2:
-    st.markdown("""
-    <div class="metric-card">
-        <div class="metric-label">INPUT FEATURES</div>
-        <div class="metric-value">13</div>
-    </div>
-    """, unsafe_allow_html=True)
+        st.subheader("Selected Estimator")
+        st.title("K-Nearest Neighbors")
 
-with m3:
-    st.markdown("""
-    <div class="metric-card">
-        <div class="metric-label">MODEL TYPE</div>
-        <div class="metric-value">Optimized</div>
-    </div>
-    """, unsafe_allow_html=True)
+        st.caption(
+            "Original KNN was retained after hyperparameter "
+            "optimization because it achieved higher validation "
+            "balanced accuracy than the optimized candidate."
+        )
 
+        st.divider()
 
-# --------------------------------------------------
+        st.markdown("**Final Parameters**")
+        st.write("Neighbors: **15**")
+        st.write("Distance: **Manhattan**")
+        st.write("Weights: **Uniform**")
+
+        st.divider()
+
+        st.markdown("**Validation Balanced Accuracy**")
+        st.markdown(
+            '<div class="metric">84.32%</div>',
+            unsafe_allow_html=True
+        )
+        st.caption("Primary model selection metric")
+
+with info_col:
+    with st.container(border=True):
+        st.markdown(
+            '<p class="eyebrow">UNDERSTANDING PREDICTIONS</p>',
+            unsafe_allow_html=True
+        )
+
+        st.subheader("What does disease likelihood mean?")
+
+        st.write(
+            "Disease likelihood represents the model's estimated "
+            "probability for the heart disease positive class."
+        )
+
+        st.caption(
+            "It is not a calibrated medical risk score or a "
+            "confirmed diagnosis."
+        )
+
+        st.divider()
+
+        st.markdown("**Model Test Performance**")
+        st.markdown(
+            '<div class="metric">91.47%</div>',
+            unsafe_allow_html=True
+        )
+        st.caption("Test ROC-AUC")
+
+        st.divider()
+
+        st.markdown("**Model Type**")
+        st.write("Supervised Learning")
+        st.write("Binary Classification · KNN")
+
+# =========================================================
 # PATIENT INPUT FORM
-# --------------------------------------------------
+# =========================================================
 
-st.markdown(
-    '<div class="section-heading">🩺 Patient Assessment</div>',
-    unsafe_allow_html=True
-)
-
-st.write(
-    "Enter the required parameters below to generate a prediction."
+st.divider()
+st.title("Patient Information")
+st.caption(
+    "Enter the clinical parameters to generate a model prediction."
 )
 
 with st.form("heart_prediction_form"):
 
-    col1, col2 = st.columns(2)
+    st.subheader("Personal Information")
 
-    with col1:
+    c1, c2, c3 = st.columns(3)
 
-        st.markdown("#### 👤 Personal Information")
-
+    with c1:
         age = st.number_input(
-            "Age (years)",
+            "Age",
             min_value=1,
             max_value=120,
-            value=55
+            value=45
         )
 
+    with c2:
         sex = st.selectbox(
             "Sex",
-            options=[0, 1],
-            format_func=lambda x: "Female" if x == 0 else "Male"
+            [1, 0],
+            format_func=lambda x:
+                "Male (1)" if x == 1 else "Female (0)"
         )
 
-        st.markdown("#### 🫀 Cardiovascular Parameters")
+    with c3:
+        cp = st.number_input(
+            "Chest Pain Type (cp)",
+            min_value=0,
+            max_value=10,
+            value=0
+        )
 
+    st.divider()
+    st.subheader("Clinical Measurements")
+
+    c4, c5, c6 = st.columns(3)
+
+    with c4:
         trestbps = st.number_input(
-            "Resting Blood Pressure (mm Hg)",
+            "Resting Blood Pressure",
             min_value=50,
             max_value=250,
-            value=140
+            value=120
         )
 
+    with c5:
         chol = st.number_input(
-            "Serum Cholesterol (mg/dl)",
+            "Serum Cholesterol",
             min_value=50,
             max_value=700,
-            value=250
+            value=200
         )
 
+    with c6:
         fbs = st.selectbox(
             "Fasting Blood Sugar > 120 mg/dl",
-            options=[0, 1],
-            format_func=lambda x: "False" if x == 0 else "True"
+            [0, 1],
+            format_func=lambda x:
+                "Yes (1)" if x == 1 else "No (0)"
         )
 
-        thalach = st.number_input(
-            "Maximum Heart Rate Achieved",
-            min_value=50,
+    st.divider()
+    st.subheader("ECG and Exercise Parameters")
+
+    c7, c8, c9 = st.columns(3)
+
+    with c7:
+        restecg = st.number_input(
+            "Resting ECG (restecg)",
+            min_value=0,
+            max_value=10,
+            value=0
+        )
+
+    with c8:
+        thalch = st.number_input(
+            "Maximum Heart Rate",
+            min_value=40,
             max_value=250,
             value=150
         )
 
+    with c9:
         exang = st.selectbox(
             "Exercise Induced Angina",
-            options=[0, 1],
-            format_func=lambda x: "No" if x == 0 else "Yes"
+            [0, 1],
+            format_func=lambda x:
+                "Yes (1)" if x == 1 else "No (0)"
         )
 
-    with col2:
+    st.divider()
+    st.subheader("Additional Parameters")
 
-        st.markdown("#### 🧪 Diagnostic Parameters")
+    c10, c11, c12, c13 = st.columns(4)
 
-        cp = st.selectbox(
-            "Chest Pain Type",
-            options=[1, 2, 3, 4],
-            format_func=lambda x: {
-                1: "1 - Typical Angina",
-                2: "2 - Atypical Angina",
-                3: "3 - Non-Anginal Pain",
-                4: "4 - Asymptomatic"
-            }[x]
-        )
-
-        restecg = st.selectbox(
-            "Resting ECG Results",
-            options=[0, 1, 2],
-            format_func=lambda x: {
-                0: "0 - Normal",
-                1: "1 - ST-T Abnormality",
-                2: "2 - LV Hypertrophy"
-            }[x]
-        )
-
+    with c10:
         oldpeak = st.number_input(
             "Oldpeak",
             min_value=0.0,
@@ -418,195 +395,150 @@ with st.form("heart_prediction_form"):
             step=0.1
         )
 
-        slope = st.selectbox(
-            "Slope of Peak Exercise ST Segment",
-            options=[1, 2, 3]
+    with c11:
+        slope = st.number_input(
+            "Slope",
+            min_value=0,
+            max_value=10,
+            value=1
         )
 
-        ca = st.selectbox(
-            "Number of Major Vessels (ca)",
-            options=[0, 1, 2, 3, 4]
+    with c12:
+        ca = st.number_input(
+            "Major Vessels (ca)",
+            min_value=0,
+            max_value=10,
+            value=0
         )
 
-        thal = st.selectbox(
-            "Thalassemia (thal)",
-            options=[3, 6, 7],
-            format_func=lambda x: {
-                3: "3 - Normal",
-                6: "6 - Fixed Defect",
-                7: "7 - Reversible Defect"
-            }[x]
+    with c13:
+        thal = st.number_input(
+            "Thal",
+            min_value=0,
+            max_value=10,
+            value=1
         )
-
-    st.markdown("---")
 
     submitted = st.form_submit_button(
-        "❤️  Generate Heart Disease Prediction",
-        use_container_width=True
+        "Generate Prediction"
     )
 
-
-# --------------------------------------------------
-# PREDICTION ENGINE
-# --------------------------------------------------
+# =========================================================
+# PREDICTION RESULTS
+# =========================================================
 
 if submitted:
 
-    input_data = pd.DataFrame([{
-        "age": age,
-        "sex": sex,
-        "cp": cp,
-        "trestbps": trestbps,
-        "chol": chol,
-        "fbs": fbs,
-        "restecg": restecg,
-        "thalach": thalach,
-        "exang": exang,
-        "oldpeak": oldpeak,
-        "slope": slope,
-        "ca": ca,
-        "thal": thal
-    }])
-
-    expected_features = [
-        "age", "sex", "cp", "trestbps", "chol",
-        "fbs", "restecg", "thalach", "exang",
-        "oldpeak", "slope", "ca", "thal"
-    ]
-
-    input_data = input_data[expected_features]
+    input_data = pd.DataFrame(
+        [[
+            age, sex, cp, trestbps, chol,
+            fbs, restecg, thalch, exang,
+            oldpeak, slope, ca, thal
+        ]],
+        columns=FEATURE_NAMES
+    )
 
     try:
+        prediction = int(model.predict(input_data)[0])
 
-        prediction = model.predict(input_data)[0]
+        if not hasattr(model, "predict_proba"):
+            st.error("This model does not support probability estimates.")
+            st.stop()
+
         probabilities = model.predict_proba(input_data)[0]
-
         classes = list(model.classes_)
 
-        disease_index = classes.index(1)
-        no_disease_index = classes.index(0)
+        if 0 not in classes or 1 not in classes:
+            st.error("Expected binary model classes 0 and 1.")
+            st.stop()
 
-        disease_probability = probabilities[disease_index] * 100
-        no_disease_probability = probabilities[no_disease_index] * 100
-
-        st.markdown("---")
-
-        st.markdown(
-            '<div class="section-heading">📊 Prediction Results</div>',
-            unsafe_allow_html=True
+        disease_probability = float(
+            probabilities[classes.index(1)] * 100
         )
+
+        no_disease_probability = float(
+            probabilities[classes.index(0)] * 100
+        )
+
+        st.divider()
+        st.title("Prediction Results")
 
         if prediction == 1:
 
-            result_text = "Disease Predicted"
-            result_color = "#F87171"
+            with st.container(border=True):
+                st.error("Higher predicted disease likelihood")
+                st.subheader("Model prediction: Heart disease positive class")
+
+                st.metric(
+                    "Estimated chance · Heart disease",
+                    f"{disease_probability:.2f}%"
+                )
+
+                st.caption(
+                    "The model classified this input as belonging "
+                    "to the heart disease positive class."
+                )
 
         else:
 
-            result_text = "No Disease Predicted"
-            result_color = "#48D6C5"
+            with st.container(border=True):
+                st.success("Lower predicted disease likelihood")
+                st.subheader("Model prediction: No heart disease class")
 
-        st.markdown(f"""
-        <div class="result-card">
-            <div class="result-title">MODEL PREDICTION</div>
-            <div style="color:{result_color}; font-size:30px;
-                        font-weight:800; margin-top:8px;">
-                {result_text}
-            </div>
-            <p style="color:#A8BDCE; margin-top:10px;">
-                Prediction generated successfully using the optimized SVM pipeline.
-            </p>
-        </div>
-        """, unsafe_allow_html=True)
+                st.metric(
+                    "Estimated chance · No heart disease",
+                    f"{no_disease_probability:.2f}%"
+                )
 
-        st.write("")
+                st.caption(
+                    "The model classified this input as belonging "
+                    "to the no-heart-disease class. This does not "
+                    "rule out the possibility of heart disease."
+                )
+
+        st.subheader("Estimated Probability Breakdown")
 
         p1, p2 = st.columns(2)
 
         with p1:
             st.metric(
-                "Disease Probability",
+                "Heart disease",
                 f"{disease_probability:.2f}%"
             )
+            st.progress(disease_probability / 100)
 
         with p2:
             st.metric(
-                "No Disease Probability",
+                "No heart disease",
                 f"{no_disease_probability:.2f}%"
             )
-
-        # Probability visualization
-
-        fig = go.Figure(
-            go.Bar(
-                x=[
-                    disease_probability,
-                    no_disease_probability
-                ],
-                y=["Disease", "No Disease"],
-                orientation="h",
-                marker_color=["#F87171", "#48D6C5"],
-                text=[
-                    f"{disease_probability:.2f}%",
-                    f"{no_disease_probability:.2f}%"
-                ],
-                textposition="auto"
-            )
-        )
-
-        fig.update_layout(
-            title="Model Probability Scores",
-            xaxis_title="Estimated Probability (%)",
-            xaxis=dict(
-                range=[0, 100],
-                gridcolor="#26394D",
-                color="#A8BDCE"
-            ),
-            yaxis=dict(color="#E8F0F8"),
-            paper_bgcolor="#101E30",
-            plot_bgcolor="#101E30",
-            font=dict(color="#E8F0F8"),
-            height=280,
-            margin=dict(l=20, r=20, t=55, b=30),
-            showlegend=False
-        )
-
-        st.plotly_chart(fig, use_container_width=True)
-
-        # Input summary
-
-        with st.expander("View Submitted Patient Parameters"):
-
-            st.dataframe(
-                input_data.T.rename(columns={0: "Input Value"}),
-                use_container_width=True
-            )
+            st.progress(no_disease_probability / 100)
 
         st.info(
-            "This result is a machine-learning estimate for an "
-            "academic demonstration. It is not a medical diagnosis "
-            "or a validated clinical risk assessment."
+            "These percentages represent the KNN model's estimated "
+            "class probabilities. They are not calibrated clinical "
+            "risk scores or a medical diagnosis."
         )
 
-    except Exception as e:
+    except Exception as error:
+        st.error(f"Prediction failed: {error}")
+        st.caption(
+            "Verify the feature names, feature order and category "
+            "encodings against the original training dataset."
+        )
 
-        st.error(f"Prediction failed: {e}")
-
-
-# --------------------------------------------------
+# =========================================================
 # FOOTER
-# --------------------------------------------------
+# =========================================================
 
-st.markdown("""
-<div class="footer">
-    <p>
-        ❤️ CARDIO AI — Heart Disease Prediction System
-    </p>
-    <p>
-        Built using Python • Scikit-learn • Streamlit
-    </p>
-    <p>
-        Educational Project Only | Not for Clinical Use
-    </p>
-</div>
-""", unsafe_allow_html=True)
+st.divider()
+
+st.caption(
+    "CardioLens · Heart Disease Prediction V4"
+)
+
+st.caption(
+    "Educational Machine Learning Project | "
+    "Not a substitute for professional medical advice, "
+    "diagnosis or treatment."
+)
